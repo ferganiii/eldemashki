@@ -818,8 +818,8 @@ html { overflow-x: clip; }
 .card { background: var(--card); border-color: #f0e2cc; }
 .card__price { color: var(--copper-ink); }
 .card__cat { color: var(--copper-ink); }
-.card__cta { background: #9e0a10; color: #fff; }
-.card:hover .card__cta { background: #6b0509; }
+.card__cta { background: transparent; color: #9e0a10; border: 1px solid rgba(158, 10, 16, .34); }
+.card:hover .card__cta { background: #9e0a10; color: #fff; border-color: #9e0a10; }
 .chips button[aria-current="true"] { background: #9e0a10; border-color: #9e0a10; color: #fff; }
 .chips button[aria-current="true"]:hover { background: #6b0509; border-color: #6b0509; color: #fff; }
 .chips button .dot { background: #b8631c; }
