@@ -814,6 +814,12 @@ function renderSettings() {
     ${branchCards ? `<div class="branches">${branchCards}</div>` : ''}`;
 
   const today = new Date().getDay();
+  if (s.hours24) {
+    $('#hoursTable').innerHTML = `<div class="hours__row" data-today="1"><span>${DAYS[today]}</span><span>مفتوح ٢٤ ساعة</span></div>
+      <div class="hours__row"><span>باقي الأيام</span><span>مفتوح ٢٤ ساعة</span></div>`;
+    $('#yr').textContent = new Date().getFullYear();
+    return;
+  }
   $('#hoursTable').innerHTML = (s.hours || [])
     .slice()
     .sort((a, b) => ((a.day + 6) % 7) - ((b.day + 6) % 7))
