@@ -31,8 +31,10 @@ export const DEFAULT_SETTINGS = {
   tagline: 'شاورما سورية · فتة · عماريا',
   about:
     'مطعم الدمشقي للمأكولات السورية في دمنهور — شاورما، فتة، عماريا وبوكسات، وفرعين على مدار اليوم.',
+  // الخط الساخن الرسمي للمطعم (من صفحتهم)
   phone: '17871',
-  whatsapp: '01080919704',
+  // واتساب الفرع الرئيسي — بيستخدم كرقم عام، وكل فرع له رقمه في branches
+  whatsapp: '01055719521',
   address: 'دمنهور، البحيرة',
   mapsUrl: 'https://maps.google.com/?q=%D9%85%D8%B7%D8%B9%D9%85+%D8%A7%D9%84%D8%AF%D9%85%D8%B4%D9%82%D9%8A+%D8%AF%D9%85%D9%86%D9%87%D9%88%D8%B1',
   currency: 'ج.م',
@@ -55,8 +57,23 @@ export const DEFAULT_SETTINGS = {
   ],
   // الفرعين — الزائر بيختار فرعه، والطلب بيتبعت باسم الفرع
   branches: [
-    { id: 'rawahib', name: 'فرع الراهبات', addr: 'منتصف شارع الراهبات، دمنهور', phone: '0453222381' },
-    { id: 'mojamaa', name: 'فرع مجمع الكليات', addr: 'أمام مجمع الكليات، دمنهور', phone: '0453233369' },
+    {
+      id: 'club',
+      name: 'فرع النادي',
+      main: true,
+      short: 'أمام النادي الاجتماعي',
+      addr: 'شارع صيدلية مني المر، بجوار بنزينة موبيل، أمام النادي الاجتماعي، دمنهور',
+      phones: ['0453149997', '0453149998', '0453149992', '01094956760', '01024269921', '01060646298'],
+      whatsapp: '01055719521',
+    },
+    {
+      id: 'rawahib',
+      name: 'فرع الراهبات',
+      short: 'منتصف شارع الراهبات',
+      addr: 'منتصف شارع الراهبات، دمنهور',
+      phones: ['0453233369', '0453220067', '0453233808', '0453222381', '01021137267'],
+      whatsapp: '01060646298',
+    },
   ],
   extras: [
     { id: 'toumiya', name: 'تومية زيادة', price: 10, cats: ['shawarma', 'fatta', 'boxes', 'amaraya'] },
@@ -96,6 +113,17 @@ export const waNumber = (raw) => {
 
 /* tel: wants the number the way the phone dials it, so the local 01… stays. */
 export const telNumber = (raw) => String(raw ?? '').replace(/[^\d+]/g, '');
+
+/* tel: links work best with the full international form (+20…), so a local
+   0-prefixed number becomes +20… and anything already international stays. */
+export const telIntl = (raw) => {
+  let d = String(raw ?? '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('20')) return `+${d}`;
+  if (d.startsWith('0')) return `+20${d.slice(1)}`;
+  return `+${d}`;
+};
 
 const read = (k, fallback) => {
   try {
@@ -141,7 +169,7 @@ function demoOrders() {
     mk(18, {
       id: 'DM-1042',
       status: 'preparing',
-      branch: 'فرع مجمع الكليات',
+      branch: 'فرع النادي',
       customer: { name: 'منة الله سامي', phone: '01122334455', address: 'دمنهور، شارع عبد السلام الشاذلي، برج النيل' },
       lines: [line('bx-2', 'وجبة شاورما عربي فراخ دبل', '', 1, 230)],
       subtotal: 230,
@@ -165,7 +193,7 @@ function demoOrders() {
     mk(95, {
       id: 'DM-1040',
       status: 'delivered',
-      branch: 'فرع مجمع الكليات',
+      branch: 'فرع النادي',
       customer: { name: 'نور الهدى', phone: '01555667788', address: 'دمنهور، شارع الترعة، عمارة الأطباء' },
       lines: [line('bx-1', 'وجبة شاورما عربي فراخ سنجل', '', 2, 135)],
       subtotal: 270,

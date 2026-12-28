@@ -2,7 +2,7 @@
    Vanilla ES modules, no framework, no build step. */
 
 import { categories } from './menu-data.js';
-import { store, statusLabel, waNumber, telNumber } from './store.js';
+import { store, statusLabel, waNumber, telNumber, telIntl } from './store.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -93,7 +93,7 @@ function renderBranchBar() {
   opts.innerHTML = list
     .map(
       (b) => `<button class="branchpill" type="button" role="radio" aria-checked="false" data-branch-id="${esc(b.id)}">
-        <b>${esc(b.name)}</b><small>${esc(b.addr || '')}</small>
+        <b>${esc(b.name)}</b><small>${esc(b.short || b.addr || '')}</small>
       </button>`
     )
     .join('');
@@ -734,7 +734,9 @@ function waUrl(order) {
     .map((l) => `• ${l.qty}× ${l.name}${l.size ? ` (${l.size})` : ''}${l.extras?.length ? ` + ${l.extras.map((e) => e.name).join('، ')}` : ''} = ${l.unit * l.qty} ج.م`)
     .join('\n');
   const text = `طلب جديد ${order.id}\n\n${lines}\n\nالفرع: ${order.branch || '—'}\nالاسم: ${order.customer.name}\nالموبايل: ${order.customer.phone}\nالعنوان: ${order.customer.address}${order.note ? `\nملاحظات: ${order.note}` : ''}\n\nالمجموع: ${order.subtotal} ج.م\nالتوصيل: ${order.deliveryFee} ج.م\nالإجمالي: ${order.total} ج.م`;
-  return `https://wa.me/${waNumber(s.whatsapp)}?text=${encodeURIComponent(text)}`;
+  // الطلب بيروح لواتساب الفرع اللي الزائر اختاره، ولو الفرع مالوش رقم بيروح للرقم العام
+  const br = (s.branches || []).find((b) => b && b.name === order.branch);
+  return `https://wa.me/${waNumber(br?.whatsapp || s.whatsapp)}?text=${encodeURIComponent(text)}`;
 }
 
 async function renderOrder(id) {
@@ -775,7 +777,7 @@ async function renderOrder(id) {
       </div>
       <div class="confirm__actions">
         <a class="btn btn--wa" href="${waUrl(order)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> ابعت الطلب على واتساب</a>
-        <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone || ''))}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بالمطعم</a>
+        <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone || ''))}"><svg class="ic"><use href="#i-phone"/></svg> الخط الساخن ${esc(s.phone || '')}</a>
       </div>
       <button class="btn btn--line" data-go="home" style="color:var(--ink);border-color:var(--line);margin-top:10px">اطلب حاجة تانية</button>
     </div>
@@ -796,20 +798,39 @@ function renderSettings() {
   $('#aboutHours').textContent = hoursSummary();
   $('#callBtn').href = `tel:${telNumber(s.phone)}`;
 
+  // الخط الساخن بيتكتب في الهيدر والفوتر من نفس إعدادات المطعم
+  const hotline = String(s.phone || '');
+  ['#hdrTel', '#ftrTel'].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.href = `tel:${telNumber(hotline)}`;
+    const num = el.querySelector('[dir="ltr"]');
+    if (num) num.textContent = hotline;
+  });
+
   const wa = `https://wa.me/${waNumber(s.whatsapp)}`;
   const branches = s.branches || [];
   const branchCards = branches
-    .map(
-      (b) => `<div class="branchcard">
-        <b>${esc(b.name)}</b>
-        <span>${esc(b.addr || '')}</span>
-        ${b.phone ? `<a href="tel:${esc(telNumber(b.phone))}" dir="ltr">${esc(b.phone)}</a>` : ''}
-      </div>`
-    )
+    .map((b) => {
+      const phones = (b.phones && b.phones.length ? b.phones : b.phone ? [b.phone] : []).filter(Boolean);
+      const telLinks = phones
+        .map((p) => `<a class="branchcard__tel" href="tel:${esc(telIntl(p))}" dir="ltr">${esc(p)}</a>`)
+        .join('');
+      const bwa = b.whatsapp ? `https://wa.me/${waNumber(b.whatsapp)}` : '';
+      return `<div class="branchcard">
+        <div class="branchcard__head">
+          <b>${esc(b.name)}</b>
+          ${b.main ? '<span class="branchcard__tag">الفرع الرئيسي</span>' : ''}
+        </div>
+        <span class="branchcard__addr">${esc(b.addr || '')}</span>
+        ${telLinks ? `<div class="branchcard__tels">${telLinks}</div>` : ''}
+        ${bwa ? `<a class="branchcard__wa" href="${bwa}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب الفرع <span dir="ltr">${esc(b.whatsapp)}</span></a>` : ''}
+      </div>`;
+    })
     .join('');
   $('#contactActions').innerHTML = `
     <a class="btn btn--wa" href="${wa}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> واتساب المطعم</a>
-    <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone))}"><svg class="ic"><use href="#i-phone"/></svg> ${esc(s.phone)}</a>
+    <a class="btn btn--outline" href="tel:${esc(telNumber(s.phone))}"><svg class="ic"><use href="#i-phone"/></svg> الخط الساخن <span dir="ltr">${esc(s.phone)}</span></a>
     <a class="btn btn--outline" href="${esc(s.mapsUrl)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-pin"/></svg> العنوان على الخريطة</a>
     ${branchCards ? `<div class="branches">${branchCards}</div>` : ''}`;
 
