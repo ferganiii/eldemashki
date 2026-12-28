@@ -1,0 +1,12 @@
+name = "eldemashki-api"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+workers_dev = true
+
+[vars]
+ADMIN_USER = "admin"
+ALLOWED_ORIGIN = "https://ferganiii.github.io,http://localhost:8080,http://127.0.0.1:8080"
+
+[[kv_namespaces]]
+binding = "ED_DATA"
+id = "e06fdfd009b542cd9ab008d213fe5210"

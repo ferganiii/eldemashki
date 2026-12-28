@@ -10,7 +10,9 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
-    const allow = env.ALLOWED_ORIGIN || '*';
+    /* ALLOWED_ORIGIN ممكن تكون أكتر من أوريجين مفصولين بفاصلة */
+    const list = String(env.ALLOWED_ORIGIN || '*').split(',').map((x) => x.trim()).filter(Boolean);
+    const allow = list.includes('*') ? '*' : (list.includes(origin) ? origin : list[0] || '*');
     const cors = {
       'access-control-allow-origin': allow,
       'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',

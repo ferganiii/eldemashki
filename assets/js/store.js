@@ -1,21 +1,21 @@
 /* ------------------------------------------------------------------
    rasha-melh · data layer
    One interface, two back ends:
-     · DemoStore    – browser only (localStorage). Used until Firebase is set.
-     · FirebaseStore – Firestore + Auth. Turned on by filling FIREBASE_CONFIG.
+     · ApiStore  – Cloudflare Worker + KV (اللايف). قراءة عامة، دخول أدمن، حفظ، طلبات.
+     · DemoStore – متصفح بس (localStorage)، للتجربة من غير سيرفر.
    Documents are namespaced by tenant so the same project can host more
    restaurants later:  restaurants/{tenant}/menu/{item}
                        restaurants/{tenant}/orders/{order}
                        restaurants/{tenant}/settings/main
    ------------------------------------------------------------------ */
 
-import { categories as SEED_CATEGORIES, items as SEED_ITEMS } from './menu-data.js?v=4';
+import { categories as SEED_CATEGORIES, items as SEED_ITEMS } from './menu-data.js?v=5';
 
 export const TENANT = 'eldemashki';
 
-/* Fill this with the restaurant's Firebase project to go live.
-   Everything else in the app keeps working unchanged. */
-export const FIREBASE_CONFIG = null;
+/* عنوان الباك إند: Cloudflare Worker + KV.
+   نفس الكود يشتغل لأي مطعم تاني بتغيير API_BASE والصلاحيات بس. */
+export const API_BASE = 'https://eldemashki-api.almadina-parts.workers.dev';
 
 const KEY = {
   menu: 'ed.menu.v3',
@@ -317,30 +317,102 @@ class DemoStore {
 
 /* ------------------------------------------------------------------ */
 
-class FirebaseStore {
+/* ------------------------------------------------------------------
+   ApiStore — Cloudflare Worker + KV
+   · /api/bootstrap  قراءة عامة للمنيو والإعدادات (كاش 20 ثانية)
+   · /api/login      دخول الأدمن → توكن موقّع 12 ساعة
+   · /api/menu · /api/settings · /api/upload   حفظ بتوكن
+   · /api/orders     استقبال طلب من أي زائر (عام) + قراءة وتحديث بتوكن
+   لو الشبكة وقعت، الموقع بيفضل شغال من آخر نسخة محفوظة على المتصفح.
+   ------------------------------------------------------------------ */
+
+const AKEY = {
+  token: 'ed.api.token.v1',
+  cache: 'ed.api.cache.v1',
+  order: 'ed.api.order.', // + id — عشان الزائر يشوف طلبه لو عمل ريفريش
+};
+
+class ApiStore {
   demo = false;
-  constructor(cfg) {
-    this.cfg = cfg;
+  online = null;
+
+  constructor() {
+    this.settings = null;
+    this.menu = null;
+    this.version = '0';
     this.ready = null;
+    const c = read(AKEY.cache, null);
+    if (c && c.menu && c.settings) {
+      this.menu = c.menu;
+      this.settings = { ...clone(DEFAULT_SETTINGS), ...c.settings };
+      this.version = String(c.version || '0');
+    }
   }
 
-  async init() {
-    if (this.ready) return this.ready;
-    this.ready = (async () => {
-      const [{ initializeApp }, auth, fs] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
-        import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
-      ]);
-      this.app = initializeApp(this.cfg);
-      this.auth = auth.getAuth(this.app);
-      this.db = fs.getFirestore(this.app);
-      this.fs = fs;
-      this.authApi = auth;
-      this.root = fs.doc(this.db, 'restaurants', TENANT);
-      return this;
-    })();
+  get token() {
+    const t = read(AKEY.token, null);
+    if (!t || !t.token) return '';
+    if (t.exp && t.exp < Date.now()) {
+      localStorage.removeItem(AKEY.token);
+      return '';
+    }
+    return t.token;
+  }
+
+  async call(path, { method = 'GET', body, auth = false } = {}) {
+    const headers = {};
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (auth) {
+      const t = this.token;
+      if (!t) throw new Error('unauthorized');
+      headers.authorization = `Bearer ${t}`;
+    }
+    const res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `http-${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  cacheNow() {
+    write(AKEY.cache, { menu: this.menu, settings: this.settings, version: this.version, at: Date.now() });
+  }
+
+  /* قراءة أولى من السيرفر. لو فشلت، بنكمّل بآخر نسخة محفوظة أو بالمنيو الأصلي. */
+  async load() {
+    if (!this.ready) {
+      this.ready = (async () => {
+        try {
+          const data = await this.call('/api/bootstrap');
+          if (data.settings) this.settings = { ...clone(DEFAULT_SETTINGS), ...data.settings };
+          if (Array.isArray(data.menu) && data.menu.length) this.menu = data.menu;
+          this.version = String(data.version || '0');
+          this.online = true;
+          this.cacheNow();
+        } catch (e) {
+          this.online = false;
+          console.warn('bootstrap failed', e);
+          if (!this.menu) this.menu = clone(SEED_ITEMS);
+          if (!this.settings) this.settings = clone(DEFAULT_SETTINGS);
+        }
+        return this;
+      })();
+    }
     return this.ready;
+  }
+
+  /* إعادة القراءة من السيرفر (بعد حفظ أو لما نرجع للتاب) */
+  async refresh() {
+    this.ready = null;
+    return this.load();
   }
 
   async getCategories() {
@@ -348,105 +420,122 @@ class FirebaseStore {
   }
 
   async getMenu() {
-    await this.init();
-    const snap = await this.fs.getDocs(this.fs.collection(this.db, 'restaurants', TENANT, 'menu'));
-    if (snap.empty) {
-      // First run: push the seed menu so the owner has something to edit.
-      const batch = this.fs.writeBatch(this.db);
-      SEED_ITEMS.forEach((it) => batch.set(this.fs.doc(this.db, 'restaurants', TENANT, 'menu', it.id), it));
-      await batch.commit();
-      return clone(SEED_ITEMS);
-    }
-    return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    await this.load();
+    return clone(this.menu);
   }
 
   async getSettings() {
-    await this.init();
-    const snap = await this.fs.getDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'settings', 'main'));
-    return { ...clone(DEFAULT_SETTINGS), ...(snap.exists() ? snap.data() : {}) };
+    await this.load();
+    return clone(this.settings);
   }
 
   async saveSettings(next) {
-    await this.init();
     const { admin, ...safe } = next;
-    await this.fs.setDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'settings', 'main'), safe, { merge: true });
+    await this.call('/api/settings', { method: 'PUT', body: safe, auth: true });
+    this.settings = { ...clone(DEFAULT_SETTINGS), ...safe };
+    this.cacheNow();
   }
 
   async saveItem(item) {
-    await this.init();
-    await this.fs.setDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'menu', item.id), item, { merge: true });
+    await this.load();
+    const next = { ...item };
+    /* صورة مرفوعة من التليفون بتيجي data: — بنرفعها للسيرفر وبنحفظ اللينك */
+    if (typeof next.photo === 'string' && next.photo.startsWith('data:')) {
+      const up = await this.call('/api/upload', { method: 'POST', body: { dataUrl: next.photo }, auth: true });
+      next.photo = up.url;
+    }
+    const menu = clone(this.menu);
+    const i = menu.findIndex((m) => m.id === next.id);
+    if (i < 0) menu.push(next);
+    else menu[i] = next;
+    await this.call('/api/menu', { method: 'PUT', body: menu, auth: true });
+    this.menu = menu;
+    this.cacheNow();
+    return next;
   }
 
   async deleteItem(id) {
-    await this.init();
-    await this.fs.deleteDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'menu', id));
+    await this.load();
+    const menu = clone(this.menu).filter((m) => m.id !== id);
+    await this.call('/api/menu', { method: 'PUT', body: menu, auth: true });
+    this.menu = menu;
+    this.cacheNow();
   }
 
   async placeOrder(order) {
-    await this.init();
-    const ref = await this.fs.addDoc(this.fs.collection(this.db, 'restaurants', TENANT, 'orders'), {
-      ...order,
-      createdAt: this.fs.serverTimestamp(),
-      status: 'new',
-    });
-    return { ...order, id: ref.id, status: 'new' };
-  }
-
-  async getOrder(id) {
-    await this.init();
-    const snap = await this.fs.getDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'orders', id));
-    return snap.exists() ? { ...snap.data(), id: snap.id } : null;
+    const { order: saved } = await this.call('/api/orders', { method: 'POST', body: order });
+    if (saved && saved.id) write(AKEY.order + saved.id, saved);
+    return saved;
   }
 
   async getOrders() {
-    await this.init();
-    const q = this.fs.query(
-      this.fs.collection(this.db, 'restaurants', TENANT, 'orders'),
-      this.fs.orderBy('createdAt', 'desc'),
-      this.fs.limit(200)
-    );
-    const snap = await this.fs.getDocs(q);
-    return snap.docs.map((d) => ({ ...d.data(), id: d.id, createdAt: d.data().createdAt?.toMillis?.() || Date.now() }));
+    const { orders } = await this.call('/api/orders', { auth: true });
+    return orders || [];
+  }
+
+  async getOrder(id) {
+    const mine = read(AKEY.order + id, null);
+    if (mine) return mine;
+    try {
+      const all = await this.getOrders();
+      return all.find((o) => o.id === id) || null;
+    } catch {
+      return null;
+    }
   }
 
   async updateOrderStatus(id, status) {
-    await this.init();
-    await this.fs.updateDoc(this.fs.doc(this.db, 'restaurants', TENANT, 'orders', id), {
-      status,
-      updatedAt: this.fs.serverTimestamp(),
-    });
+    await this.call(`/api/orders/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status }, auth: true });
   }
 
+  /* اللوحة بتسأل السيرفر كل ١٥ ثانية — مفيش websockets على الخطة المجانية */
   subscribeOrders(cb) {
-    let stop = () => {};
-    (async () => {
-      await this.init();
-      const q = this.fs.query(
-        this.fs.collection(this.db, 'restaurants', TENANT, 'orders'),
-        this.fs.orderBy('createdAt', 'desc'),
-        this.fs.limit(200)
-      );
-      stop = this.fs.onSnapshot(q, (snap) => {
-        cb(snap.docs.map((d) => ({ ...d.data(), id: d.id, createdAt: d.data().createdAt?.toMillis?.() || Date.now() })));
-      });
-    })();
-    return () => stop();
+    if (!this.token) {
+      cb([]);
+      return () => {};
+    }
+    let stop = false;
+    const tick = async () => {
+      if (stop) return;
+      try {
+        const all = await this.getOrders();
+        if (!stop) cb(all);
+      } catch (e) {
+        if (e.status === 401) {
+          localStorage.removeItem(AKEY.token);
+          stop = true;
+        }
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 15000);
+    const onFocus = () => tick();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
   }
 
-  async login(email, pass) {
-    await this.init();
-    await this.authApi.signInWithEmailAndPassword(this.auth, email.trim(), pass);
+  async login(user, pass) {
+    const hash = await sha256(pass);
+    const { token, exp } = await this.call('/api/login', { method: 'POST', body: { user: user.trim(), hash } });
+    write(AKEY.token, { token, exp });
     return true;
   }
 
   isAuthed() {
-    return !!(this.auth && this.auth.currentUser);
+    return !!this.token;
   }
 
   async logout() {
-    await this.init();
-    await this.authApi.signOut(this.auth);
+    localStorage.removeItem(AKEY.token);
+  }
+
+  resetDemo() {
+    location.reload();
   }
 }
 
-export const store = FIREBASE_CONFIG ? new FirebaseStore(FIREBASE_CONFIG) : new DemoStore();
+export const store = new ApiStore();

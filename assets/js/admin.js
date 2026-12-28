@@ -1,7 +1,7 @@
 /* لوحة التحكم — orders, menu and settings for one restaurant. */
 
 import { categories } from './menu-data.js?v=4';
-import { store, ORDER_STATUS, statusLabel, waNumber, telNumber } from './store.js?v=4';
+import { store, ORDER_STATUS, statusLabel, waNumber, telNumber } from './store.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -173,8 +173,8 @@ function renderLogin(err = '') {
       <h1>دخول لوحة التحكم</h1>
       <p>الطلبات والمنيو هنا. مفيش أي طريقة للدخول غير بحساب الأدمن.</p>
       <form id="loginForm">
-        <label><span>${store.demo ? 'اسم المستخدم' : 'الإيميل'}</span>
-          <input name="user" autocomplete="username" ${store.demo ? '' : 'type="email"'} required>
+        <label><span>اسم المستخدم</span>
+          <input name="user" autocomplete="username" required>
         </label>
         <label><span>كلمة السر</span>
           <input name="pass" type="password" autocomplete="current-password" required>
@@ -182,7 +182,7 @@ function renderLogin(err = '') {
         <p class="login__err" id="loginErr">${esc(err)}</p>
         <button class="btn btn--ink" type="submit">دخول</button>
       </form>
-      ${store.demo ? '<p class="login__note">نسخة تجريبية: المستخدم <b>admin</b> وكلمة السر <b>demashki2026</b>. تتغيّر من تبويب الإعدادات، وبتتحوّل لحساب Firebase لما نوصّل الباك إند.</p>' : ''}
+
     </div>
   </div>`;
 
@@ -275,9 +275,11 @@ function render() {
 }
 
 function demoNote() {
-  return store.demo
-    ? `<div class="demo-note"><span>وضع تجريبي</span><div>الطلبات والمنيو محفوظين على المتصفح ده بس، ومش بيوصلوا لأي مكان تاني. لما نوصّل Firebase (مفتاح واحد في <code>store.js</code>) هيبقى كل حاجة على السيرفر.</div></div>`
-    : '';
+  if (store.demo)
+    return `<div class="demo-note"><span>وضع تجريبي</span><div>الطلبات والمنيو محفوظين على المتصفح ده بس، ومش بيوصلوا لأي مكان تاني.</div></div>`;
+  if (store.online === false)
+    return `<div class="demo-note"><span>مفيش اتصال</span><div>مش قادرين نوصل للسيرفر دلوقتي. التعديلات مش هتتحفظ لحد ما النت يرجع.</div></div>`;
+  return '';
 }
 
 function startOfToday() {
