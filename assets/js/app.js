@@ -1,8 +1,8 @@
 /* الدمشقي — customer app
    Vanilla ES modules, no framework, no build step. */
 
-import { categories } from './menu-data.js';
-import { store, statusLabel, waNumber, telNumber, telIntl } from './store.js';
+import { categories } from './menu-data.js?v=3';
+import { store, statusLabel, waNumber, telNumber, telIntl } from './store.js?v=3';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
