@@ -9,7 +9,7 @@
                        restaurants/{tenant}/settings/main
    ------------------------------------------------------------------ */
 
-import { categories as SEED_CATEGORIES, items as SEED_ITEMS } from './menu-data.js?v=3';
+import { categories as SEED_CATEGORIES, items as SEED_ITEMS } from './menu-data.js?v=4';
 
 export const TENANT = 'eldemashki';
 
@@ -19,7 +19,7 @@ export const FIREBASE_CONFIG = null;
 
 const KEY = {
   menu: 'ed.menu.v3',
-  settings: 'ed.settings.v2',
+  settings: 'ed.settings.v3',
   orders: 'ed.orders.v2',
   seq: 'ed.seq.v2',
   session: 'ed.session.v2',

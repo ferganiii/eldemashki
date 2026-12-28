@@ -1,7 +1,7 @@
 /* لوحة التحكم — orders, menu and settings for one restaurant. */
 
-import { categories } from './menu-data.js?v=3';
-import { store, ORDER_STATUS, statusLabel, waNumber, telNumber } from './store.js?v=3';
+import { categories } from './menu-data.js?v=4';
+import { store, ORDER_STATUS, statusLabel, waNumber, telNumber } from './store.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
