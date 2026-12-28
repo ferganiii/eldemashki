@@ -37,8 +37,8 @@ svg.ic{width:18px;height:18px;flex:none}
 .login input{width:100%;height:46px;padding:0 14px;border-radius:2px;border:1px solid rgba(248,242,231,.18);background:rgba(0,0,0,.25);color:var(--paper);font:inherit}
 .login input:focus{outline:none;border-color:var(--gold)}
 .login__err{color:#ff9b8f;font-size:12.5px;margin:0 0 12px;min-height:18px}
-.login .btn{width:100%;margin-top:6px}
-.login__note{margin-top:18px;font-size:11.5px;color:rgba(248,242,231,.45);line-height:1.7}
+.login .btn{width:100%;margin-top:6px;box-shadow:0 0 0 1px rgba(248,242,231,.18)}
+.login__note{margin-top:18px;font-size:11.5px;color:rgba(248,242,231,.58);line-height:1.7}
 
 /* ---------- shell ---------- */
 .shell{display:grid;grid-template-columns:1fr;min-height:100dvh}
