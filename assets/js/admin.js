@@ -351,6 +351,7 @@ function orderCard(o) {
       <span class="order__no">${esc(o.id)}</span>
       <span class="tag" data-s="${esc(o.status)}">${esc(statusLabel(o.status))}</span>
       <span class="order__time">${when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · قبل ${mins} د</span>
+      ${o.branch ? `<span class="order__branch">${esc(o.branch)}</span>` : ''}
       <span class="order__total">${money(o.total)}</span>
     </div>
     <div>

@@ -220,3 +220,6 @@ html{overflow-x:clip}
 .order.is-flash{outline:2px solid var(--brand);outline-offset:3px}
 #soundBtn[data-state="locked"]{color:var(--gold)}
 #soundBtn[data-state="on"]{color:var(--paper)}
+
+/* فرع الطلب على كارت الطلب */
+.order__branch { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); white-space: nowrap; }
