@@ -13,18 +13,18 @@
    ========================================================================== */
 
 :root {
-  --ink: #14100e;
-  --ink-2: #221a16;
-  --ink-3: #332821;
-  --paper: #f8f2e7;
-  --paper-2: #f1e7d5;
-  --card: #fffdf8;
-  --line: #e2d5bf;
-  --line-soft: #ece2d1;
-  --brand: #9d1b1b;
-  --brand-deep: #6d0f0f;
-  --gold: #c2953f;
-  --muted: #6d6155;
+  --ink: #24130f;
+  --ink-2: #331b14;
+  --ink-3: #46261c;
+  --paper: #fbf2e3;
+  --paper-2: #f4e6d1;
+  --card: #fffaf0;
+  --line: #e6d3b8;
+  --line-soft: #efe0c9;
+  --brand: #9e0a10;
+  --brand-deep: #6b0509;
+  --gold: #b8631c;
+  --muted: #6f5a49;
   --ok: #2f6b4a;
   --warn: #a9701c;
 
@@ -172,7 +172,7 @@ svg.ic { width: 20px; height: 20px; flex: none; }
 .hero__glow {
   position: absolute; inset-block-start: -30%; inset-inline-end: -10%;
   width: 720px; height: 720px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(157, 27, 27, .55), rgba(157, 27, 27, 0) 62%);
+  background: radial-gradient(circle, rgba(158, 10, 16, .55), rgba(158, 10, 16, 0) 62%);
   filter: blur(10px); z-index: -1;
 }
 .hero::before {
