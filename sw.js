@@ -1,6 +1,6 @@
 /* Minimal service worker: cache the shell, network-first for pages so the
    menu never goes stale on the owner's phone. */
-const CACHE = 'dm-v1';
+const CACHE = 'dm-v2';
 const SHELL = ['./', './index.html', './assets/css/site.css', './assets/js/app.js', './assets/js/store.js', './assets/js/menu-data.js', './assets/img/favicon.png', './assets/img/logo.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,6 +14,18 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).catch(() => caches.match('./index.html')));
+    return;
+  }
+  const isImage = /\.(png|jpe?g|webp|svg|woff2?)$/i.test(new URL(req.url).pathname);
+  if (!isImage) {
+    // المنيو والسكربتات: الشبكة الأول عشان صاحب المطعم يشوف آخر تعديل دايمًا
+    e.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req))
+    );
     return;
   }
   e.respondWith(
