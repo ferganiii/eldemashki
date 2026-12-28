@@ -724,3 +724,130 @@ html { overflow-x: clip; }
 .branchcard span { font-size: 12.5px; color: var(--muted); }
 .branchcard a { font-size: 13px; color: var(--brand); text-decoration: none; }
 .branchcard a:hover { text-decoration: underline; }
+/* ==========================================================================
+   هوية الدمشقي — الأحمر الرماني من اللوجو كمساحة، والنحاسي من الأطباق،
+   وكريمي فاتح، ونص بني محمّص.
+   الألوان كلها متسحوبة من اللوجو وصور المطعم:
+     اللوجو      #9e0a10 (أحمر رماني)
+     صور الأطباق #b8631c / #a8561a (نحاسي)، #24130f (بني محمّص)، #fdf6ea (كريمي)
+   ========================================================================== */
+
+:root {
+  --paper: #fdf6ea;
+  --paper-2: #f7ead6;
+  --card: #fffdf8;
+  --line: #ecdcc4;
+  --line-soft: #f3e7d4;
+  --ink: #24130f;
+  --ink-2: #331b14;
+  --ink-3: #46261c;
+  --brand: #9e0a10;
+  --brand-deep: #6b0509;
+  --gold: #b8631c;
+  --copper-ink: #a8561a;
+  --cream-on-red: #f8e9cf;
+  --muted: #6f5a49;
+}
+
+/* ---------- الهيدر: أحمر رماني ---------- */
+.hdr {
+  background: #9e0a10;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hdr[data-stuck="1"] { border-bottom-color: #6b0509; }
+.hdr .brand__name { color: #fff; }
+.hdr .brand__sub { color: rgba(255, 255, 255, .72); }
+.hdr .navlink { color: rgba(255, 255, 255, .88); }
+.hdr .navlink:hover { color: #fff; }
+.hdr .cartbtn {
+  background: rgba(255, 255, 255, .10);
+  border-color: rgba(255, 255, 255, .42);
+  color: #fff;
+}
+.hdr .cartbtn:hover { background: rgba(255, 255, 255, .18); border-color: #fff; }
+.hdr .cartbtn[data-empty="1"] { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .42); }
+.hdr .cartbtn[data-empty="1"]:hover { border-color: #fff; }
+.hdr .pill {
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(255, 255, 255, .28);
+  color: #fff;
+}
+.hdr .pill[data-state="open"] .dot { background: #8fd694; }
+.hdr .pill[data-state="closed"] .dot { background: #ffc9a8; }
+.hdr .pill__more { color: rgba(255, 255, 255, .75); }
+
+/* ---------- شريط الفرعين: أغمق درجة ---------- */
+.branchbar { background: #6b0509; border-bottom: 0; }
+.branchbar__lbl { color: rgba(255, 255, 255, .72); }
+.branchpill {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .30);
+  color: #fff;
+}
+.branchpill small { color: rgba(255, 255, 255, .70); }
+.branchpill:hover { border-color: #f8e9cf; }
+.branchpill[aria-checked="true"] { background: #f8e9cf; border-color: #f8e9cf; color: #9e0a10; }
+.branchpill[aria-checked="true"] small { color: rgba(158, 10, 16, .78); }
+.branchpill:focus-visible { outline: 2px solid #f8e9cf; outline-offset: 2px; }
+
+/* ---------- الهيرو: تدرّج رماني بدل الأسود ---------- */
+.hero {
+  background: linear-gradient(158deg, #6b0509 0%, #9e0a10 52%, #7d0a0e 100%);
+  color: #fdf6ea;
+}
+.hero__glow {
+  background: radial-gradient(circle, rgba(184, 99, 28, .38), rgba(184, 99, 28, 0) 62%);
+}
+.hero .kicker { color: #f0cf9a; }
+.hero__title { color: #fffdf8; }
+.hero__lede { color: rgba(255, 247, 235, .88); }
+.hero .btn--brand { background: #fdf6ea; color: #9e0a10; border-color: #fdf6ea; }
+.hero .btn--brand:hover { background: #f8e9cf; border-color: #f8e9cf; color: #6b0509; }
+.hero .btn--line { color: #fffdf8; border-color: rgba(255, 255, 255, .5); }
+.hero .btn--line:hover { border-color: #fffdf8; background: rgba(255, 255, 255, .08); }
+.hero__meta dt { color: rgba(255, 247, 235, .62); }
+.hero__meta dd { color: #fffdf8; }
+.hero__meta > div { border-color: rgba(255, 255, 255, .18); }
+.hero__fig figcaption { color: rgba(255, 247, 235, .6); }
+.hero__figline { background: rgba(255, 255, 255, .28); }
+
+/* ---------- المنيو على الكريمي الفاتح ---------- */
+.menu { background: var(--paper); }
+.card { background: var(--card); border-color: #f0e2cc; }
+.card__price { color: var(--copper-ink); }
+.card__cat { color: var(--copper-ink); }
+.card__cta { background: #9e0a10; color: #fff; }
+.card:hover .card__cta { background: #6b0509; }
+.chips button[aria-current="true"] { background: #9e0a10; border-color: #9e0a10; color: #fff; }
+.chips button[aria-current="true"]:hover { background: #6b0509; border-color: #6b0509; color: #fff; }
+.chips button .dot { background: #b8631c; }
+.chips button[aria-current="true"] .dot { background: #f8e9cf; }
+.menu__bar { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+
+/* ---------- قسم «عن المطعم»: مساحة رماني كاملة ---------- */
+.about { background: #9e0a10; color: #fdf6ea; }
+.about p { color: rgba(255, 247, 235, .86); }
+.about__facts li { color: rgba(255, 247, 235, .9); }
+.about__facts svg { color: #f0cf9a; }
+.about .eyebrow--light { color: #f0cf9a; }
+.about__fig figcaption { color: rgba(255, 247, 235, .62); }
+.about .h2 { color: #fffdf8; }
+
+/* ---------- التواصل ---------- */
+.contact { background: var(--paper); }
+.branchcard { background: var(--card); border-color: var(--line); }
+.branchcard a { color: var(--copper-ink); }
+.hours { border-top-color: var(--line); }
+
+/* ---------- الفوتر: أغمق درجة ---------- */
+.ftr { background: #6b0509; border-top: 0; }
+.ftr .brand__name { color: #fff; }
+.ftr__brand p, .ftr__fine { color: rgba(255, 247, 235, .7); }
+.ftr .navlink { color: rgba(255, 247, 235, .82); }
+.ftr .navlink:hover { color: #fff; }
+
+/* ---------- أزرار عامة ---------- */
+.btn--brand { background: #9e0a10; color: #fff; border-color: #9e0a10; }
+.btn--brand:hover { background: #6b0509; border-color: #6b0509; }
