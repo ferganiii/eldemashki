@@ -136,7 +136,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
@@ -150,7 +150,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
@@ -164,7 +164,7 @@ export const items = [
     "price": 180
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
@@ -178,7 +178,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
@@ -192,7 +192,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
@@ -206,7 +206,7 @@ export const items = [
     "price": 140
    }
   ],
-  "photo": null,
+  "photo": "assets/img/menu/table.jpg",
   "available": true
  },
  {
