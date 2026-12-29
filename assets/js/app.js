@@ -1,4 +1,4 @@
-/* الدمشقي — customer app
+/* دالية — customer app
    Vanilla ES modules, no framework, no build step. */
 
 import { categories } from './menu-data.js?v=5';
